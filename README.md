@@ -36,6 +36,18 @@ metrics, cache support). **Cache:** Redis.
 
 ---
 
+## Architecture note
+
+A visitor opens the public URL, and an AWS Network Load Balancer forwards the
+request to one of the podinfo pods running on a 3-node Amazon EKS cluster.
+Podinfo gets its greeting and color from a ConfigMap and its token from a Secret,
+and connects to Redis, its cache tier, through an internal Service named `redis`.
+Kubernetes uses liveness and readiness probes to restart unhealthy pods and to
+send traffic only to ready ones. The HPA targets 50% average CPU: in my load test
+it scaled podinfo from 2 to 8 pods, then back to 2 after the traffic stopped.
+
+---
+
 ## Skills this project proves (put these on your CV)
 
 - Running workloads on **Amazon EKS** (managed Kubernetes)
