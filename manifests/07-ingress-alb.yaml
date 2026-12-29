@@ -1,0 +1,26 @@
+# OPTION B (advanced, the real industry pattern - great CV talking point).
+# Creates an AWS Application Load Balancer via the AWS Load Balancer Controller.
+# Requires the AWS Load Balancer Controller installed on the cluster (see README).
+# Apply this OR the LoadBalancer Service in 06 - not both.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: podinfo
+  namespace: app-prod
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: podinfo
+                port:
+                  number: 9898

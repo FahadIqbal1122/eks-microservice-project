@@ -1,0 +1,20 @@
+# OPTION A (simple, works on any EKS cluster out of the box).
+# Creates an AWS Network Load Balancer and gives you a public URL.
+# Apply this OR the Ingress in 07 — not both.
+apiVersion: v1
+kind: Service
+metadata:
+  name: podinfo-public
+  namespace: app-prod
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+  labels:
+    app: podinfo
+spec:
+  type: LoadBalancer
+  selector:
+    app: podinfo
+  ports:
+    - name: http
+      port: 80
+      targetPort: 9898
